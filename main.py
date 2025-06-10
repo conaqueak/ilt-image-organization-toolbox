@@ -70,6 +70,35 @@ def collect_images_hash_and_path(path, images_type):
     return image_hashes
 
 
+def check_and_remove_duplicate_images(image_hashes):
+    """
+    Remove duplicate images, keeping only the latest one.
+    """
+    # Variable to count total images removed
+    total_images_removed = 0
+
+    # Iterate through each hash
+    for image_hash, files in tqdm(image_hashes.items(), desc="正在寻找并处理重复的图像", unit="hash"):
+        # If more than one file exists for the hash
+        if len(files) > 1:
+            # Sort files based on modification time in reverse order
+            files.sort(key=lambda x: os.path.getmtime(x), reverse=True)
+
+            # Keep the latest file
+            files_to_remove = files[1:]
+
+            # Remove the duplicate files
+            for file_to_remove in files_to_remove:
+                os.remove(file_to_remove)
+                total_images_removed += 1
+
+    # Print total images removed if any
+    if total_images_removed > 0:
+        print(f"已成功删除 {total_images_removed} 张重复的图像文件。")
+    else:
+        print("没有发现重复的图像文件。")
+
+
 if __name__ == "__main__":
     source_folder_path = os.path.join(os.getcwd(), 'source')
     clone_folder_path = os.path.join(os.getcwd(), 'clone')
@@ -84,3 +113,6 @@ if __name__ == "__main__":
 
     # 收集图像文件哈希值与路径
     image_hashes_dictionary = collect_images_hash_and_path(clone_folder_path, image_file_suffix)
+
+    # 检查并删除重复的图像文件
+    check_and_remove_duplicate_images(image_hashes_dictionary)
