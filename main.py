@@ -99,6 +99,38 @@ def check_and_remove_duplicate_images(image_hashes):
         print("没有发现重复的图像文件。")
 
 
+def sort_images_order_and_name(source_dir, dest_dir, images_type):
+    image_count = 0
+    image_files = []
+
+    # 遍历源目录及其子目录
+    for root, dirs, files in os.walk(source_dir):
+        for file in files:
+            # 获取文件的完整路径
+            file_path = os.path.join(root, file)
+            # 检查文件是否为图像文件
+            if file.lower().endswith(images_type):
+                # 添加图像文件到列表
+                image_files.append((file_path, os.path.getmtime(file_path)))
+                image_count += 1
+
+    # 根据修改时间递增排序图像文件列表
+    image_files.sort(key=lambda x: x[1])
+
+    # 复制图像文件到目标目录并重命名
+    for i, (file_path, _) in enumerate(image_files):
+        # 获取文件名和扩展名
+        filename, ext = os.path.splitext(os.path.basename(file_path))
+        # 新文件名
+        new_name = f"IMAGE_{i + 1}{ext}"
+        # 目标文件路径
+        dest_file_path = os.path.join(dest_dir, new_name)
+        # 复制并重命名文件
+        shutil.copy2(file_path, dest_file_path)
+
+    print(f"已成功整理 {image_count} 张图像文件的排序与名称。")
+
+
 if __name__ == "__main__":
     source_folder_path = os.path.join(os.getcwd(), 'source')
     clone_folder_path = os.path.join(os.getcwd(), 'clone')
@@ -116,3 +148,6 @@ if __name__ == "__main__":
 
     # 检查并删除重复的图像文件
     check_and_remove_duplicate_images(image_hashes_dictionary)
+
+    # 整理图像文件的排序与名称
+    sort_images_order_and_name(clone_folder_path, output_folder_path, image_file_suffix)
